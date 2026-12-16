@@ -1,0 +1,6 @@
+{
+  "name": "台北捷運第一人稱駕駛模擬器 · Taipei Metro Cab Simulator",
+  "description": "以台北捷運板南線（BL）與 C381 型電聯車為藍本的第一人稱 3D 軌道駕駛模擬器，具備 ATP/ATO 速度監督、月台門聯動對位與程序化聲學報站。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

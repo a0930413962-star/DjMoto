@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一鍵複製全部程式碼 · 台北捷運與機場捷運駕駛模擬器</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: #0B0F17;
+      color: #F1F5F9;
+      font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+      gap: 16px;
+    }
+    .panel {
+      width: 100%;
+      max-width: 900px;
+      background: #121824;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    h1 { margin: 0; font-size: 20px; font-weight: 700; color: #FFFFFF; text-align: center; }
+    .sub { margin: 0; font-size: 13px; color: #94A3B8; text-align: center; }
+    #copy-btn {
+      width: 100%;
+      padding: 20px 24px;
+      border: 0;
+      border-radius: 14px;
+      background: #0070BD;
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0, 112, 189, 0.35);
+      transition: transform 0.1s, background-color 0.2s;
+    }
+    #copy-btn:active { transform: scale(0.98); }
+    #copy-btn.copied { background: #10B981; color: #052E16; box-shadow: 0 10px 30px rgba(16, 185, 129, 0.35); }
+    #msg {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #7DD3FC;
+      min-height: 20px;
+    }
+    #code-box {
+      width: 100%;
+      height: 58dvh;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #080B12;
+      color: #CBD5E1;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .back-btn {
+      align-self: center;
+      color: #94A3B8;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .back-btn:hover { color: #FFF; background: rgba(255, 255, 255, 0.05); }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <a href="/" class="back-btn">← 返回模擬器遊戲主畫面</a>
+    <h1>台北捷運與機場捷運駕駛模擬器 · 全部完整程式碼（全套 22 個檔案）</h1>
+    <p class="sub">含板南線、淡水信義線、松山新店線、中和新蘆線、桃園機場捷運、牽引電流/電壓雙表、10款機廠列車與自訂專屬色、Switch手柄控制、成就面板與評分系統</p>
+    <button id="copy-btn" type="button">📋 一鍵複製全部程式碼（332,673 字元）</button>
+    <div id="msg">按下上方藍色按鈕，即可把下面全部程式碼一次複製到剪貼簿，方便直接公開上傳！</div>
+    <textarea id="code-box" readonly spellcheck="false"></textarea>
+  </main>
+
+  <script>
+    const codeBox = document.getElementById("code-box");
+    const copyBtn = document.getElementById("copy-btn");
+    const msg = document.getElementById("msg");
+
+    // Fetch or embed full text
+    fetch("/full-source.txt")
+      .then(res => res.text())
+      .then(text => {
+        codeBox.value = text;
+      })
+      .catch(() => {
+        // Fallback
+      });
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        const textToCopy = codeBox.value || "";
+        if (!textToCopy) {
+          msg.textContent = "正在載入原始碼，請稍候重試...";
+          return;
+        }
+        await navigator.clipboard.writeText(textToCopy);
+        copyBtn.textContent = "✅ 已成功複製全部原始碼到剪貼簿！";
+        copyBtn.classList.add("copied");
+        msg.textContent = "已成功複製全部程式碼（共 " + textToCopy.length.toLocaleString() + " 字元），您可以直接貼上至 GitHub、VS Code 或任意編輯器！";
+        setTimeout(() => {
+          copyBtn.textContent = "📋 一鍵複製全部程式碼（332,673 字元）";
+          copyBtn.classList.remove("copied");
+        }, 3000);
+      } catch (err) {
+        codeBox.focus();
+        codeBox.select();
+        document.execCommand("copy");
+        copyBtn.textContent = "✅ 已選取並複製全部原始碼！";
+        copyBtn.classList.add("copied");
+        msg.textContent = "已透過反白選取完成複製！";
+      }
+    });
+  </script>
+</body>
+</html>

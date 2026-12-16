@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>完整專案原始碼與單機離線下載 · 台北捷運駕駛模擬器</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+      background: #0B0F17;
+      color: #F1F5F9;
+      font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .card {
+      background: #121824;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    h1 { margin: 0 0 8px; font-size: 22px; font-weight: 700; color: #FFFFFF; }
+    h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; color: #E2E8F0; }
+    p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.65; color: #CBD5E1; }
+    .actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .actions { grid-template-columns: 1fr 1fr; } }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 0;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-zip { background: #10B981; color: #052E16; }
+    .btn-primary { background: #0070BD; color: #FFFFFF; }
+    .btn-secondary { background: #1E293B; color: #F8FAFC; border: 1px solid rgba(255, 255, 255, 0.18); }
+    .btn-ghost { background: transparent; color: #94A3B8; border: 1px solid rgba(255, 255, 255, 0.12); font-size: 13px; }
+    .btn[aria-disabled="true"], .btn:disabled { opacity: 0.45; pointer-events: none; }
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0D121B;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+      color: #7DD3FC;
+    }
+    .file-list { display: flex; flex-direction: column; gap: 8px; }
+    .file-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0D121B;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .file-meta { display: flex; flex-direction: column; gap: 2px; }
+    .file-path { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 13px; font-weight: 700; color: #F8FAFC; }
+    .file-info { font-size: 11.5px; color: #94A3B8; }
+    .file-btns { display: flex; gap: 6px; }
+    .mini-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #1B2436;
+      color: #F1F5F9;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .mini-btn:hover { background: #26334B; }
+    code { background: #0B0F17; padding: 2px 6px; border-radius: 5px; color: #FDE047; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <h1>台北捷運駕駛模擬器 · 完整專案原始碼下載中心</h1>
+      <p>這裡收錄了本遊戲從開始製作到現在的<strong>全部未壓縮專案原始碼（共 15 個完整原始檔案 + README + 離線版）</strong>，可直接下載 ZIP 上傳至 GitHub / Vercel / Netlify 等平台公開發布。</p>
+
+      <div class="actions">
+        <a id="zip-btn" class="btn btn-zip" aria-disabled="true" download="taipei-metro-full-source.zip" href="#">
+          ⏳ 正在準備完整原始碼壓縮檔...
+        </a>
+        <button id="copy-all-src-btn" class="btn btn-secondary" type="button" disabled>
+          📋 一鍵複製全部 15 個未壓縮原始碼
+        </button>
+        <a id="dl-btn" class="btn btn-primary" aria-disabled="true" download="metro.html" href="#">
+          ⏳ 正在準備單機離線遊玩版...
+        </a>
+        <a class="btn btn-ghost" href="./metro.html">
+          ▶ 直接開啟單機離線版測試
+        </a>
+      </div>
+
+      <div id="status" class="status">正在載入完整原始碼包裹與單機檔案...</div>
+    </section>
+
+    <section class="card">
+      <h2>全部原始專案檔案清單（可單獨複製或下載）</h2>
+      <p>自訂音樂位置位於 <code>src/audio/metroAudio.ts</code> 最上方的 <code>CUSTOM_AUDIO_SLOTS</code>（板南線 <code>BL</code>、淡水信義線 <code>R</code>、松山新店線 <code>G</code>、中和新蘆線 <code>O</code> 均已預留空格）。</p>
+      <div id="file-list" class="file-list">
+        <div class="file-row"><span class="file-info">正在讀取全部檔案清單...</span></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const zipBtn = document.getElementById('zip-btn');
+      const dlBtn = document.getElementById('dl-btn');
+      const copyAllSrcBtn = document.getElementById('copy-all-src-btn');
+      const statusEl = document.getElementById('status');
+      const fileListEl = document.getElementById('file-list');
+
+      let allSourceText = '';
+      let filesData = [];
+
+      function setStatus(msg, color) {
+        statusEl.textContent = msg;
+        statusEl.style.color = color || '#7DD3FC';
+      }
+
+      function copyText(text, label) {
+        const done = function (ok) {
+          if (ok) {
+            setStatus('✓ 已複製「' + label + '」（共 ' + text.length + ' 字元）到剪貼簿！', '#6EE7B7');
+          } else {
+            setStatus('此瀏覽器限制自動複製，請改用右側下載按鈕或下載整包 ZIP。', '#FCD34D');
+          }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () { done(fallbackCopy(text)); });
+        } else {
+          done(fallbackCopy(text));
+        }
+      }
+
+      function fallbackCopy(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch {
+          return false;
+        }
+      }
+
+      // 1. Load complete project ZIP
+      fetch('./taipei-metro-full-source.zip', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+        .then(function (blob) {
+          const oct = new Blob([blob], { type: 'application/octet-stream' });
+          zipBtn.href = URL.createObjectURL(oct);
+          zipBtn.removeAttribute('aria-disabled');
+          zipBtn.textContent = '📦 下載完整原始碼專案 (.zip, ' + (blob.size / 1024).toFixed(1) + ' KB)';
+        })
+        .catch(function (err) {
+          zipBtn.textContent = 'ZIP 讀取失敗：' + err.message;
+        });
+
+      // 2. Load standalone offline metro.html
+      fetch('./metro.html', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .then(function (text) {
+          const blob = new Blob([text], { type: 'application/octet-stream' });
+          dlBtn.href = URL.createObjectURL(blob);
+          dlBtn.removeAttribute('aria-disabled');
+          dlBtn.textContent = '📥 下載全單機離線遊玩版 (metro.html, ' + (blob.size / 1024).toFixed(1) + ' KB)';
+        })
+        .catch(function (err) {
+          dlBtn.textContent = '單機檔讀取失敗：' + err.message;
+        });
+
+      // 3. Load all 15 unminified project source files
+      fetch('./full-source-bundle.json', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (data) {
+          filesData = data.files || [];
+          allSourceText = filesData.map(function (f) {
+            return '/* ============================================================\n' +
+                   ' * FILE: ' + f.path + ' (' + f.lines + ' lines)\n' +
+                   ' * ============================================================ */\n' +
+                   f.content;
+          }).join('\n\n');
+
+          copyAllSrcBtn.disabled = false;
+          setStatus('✓ 全部 ' + filesData.length + ' 個未壓縮原始檔案與 ZIP 已準備完成！', '#6EE7B7');
+
+          fileListEl.innerHTML = '';
+          filesData.forEach(function (f) {
+            const row = document.createElement('div');
+            row.className = 'file-row';
+
+            const meta = document.createElement('div');
+            meta.className = 'file-meta';
+            const pathSpan = document.createElement('span');
+            pathSpan.className = 'file-path';
+            pathSpan.textContent = f.path;
+            const infoSpan = document.createElement('span');
+            infoSpan.className = 'file-info';
+            infoSpan.textContent = f.lines + ' 行 · ' + (f.bytes / 1024).toFixed(1) + ' KB';
+            meta.appendChild(pathSpan);
+            meta.appendChild(infoSpan);
+
+            const btns = document.createElement('div');
+            btns.className = 'file-btns';
+
+            const cBtn = document.createElement('button');
+            cBtn.type = 'button';
+            cBtn.className = 'mini-btn';
+            cBtn.textContent = '複製程式碼';
+            cBtn.onclick = function () { copyText(f.content, f.path); };
+
+            const dBtn = document.createElement('a');
+            dBtn.className = 'mini-btn';
+            dBtn.textContent = '下載單檔';
+            dBtn.download = f.path.split('/').pop();
+            dBtn.href = URL.createObjectURL(new Blob([f.content], { type: 'application/octet-stream' }));
+
+            btns.appendChild(cBtn);
+            btns.appendChild(dBtn);
+            row.appendChild(meta);
+            row.appendChild(btns);
+            fileListEl.appendChild(row);
+          });
+        })
+        .catch(function (err) {
+          setStatus('原始碼清單讀取失敗：' + err.message, '#FCA5A5');
+        });
+
+      copyAllSrcBtn.addEventListener('click', function () {
+        if (!allSourceText) return;
+        copyText(allSourceText, '全部 ' + filesData.length + ' 個未壓縮原始專案檔案');
+      });
+    })();
+  </script>
+</body>
+</html>
