@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { AlertTriangle, ArrowLeft, Award, Download, Key, Play, Trophy } from 'lucide-react';
 import { metroAudio } from './audio/metroAudio';
 import { BroadcastBanner, CabHud, ControlMode, ToastNotice } from './components/CabHud';
@@ -2104,6 +2105,7 @@ export default function App() {
           </button>
         </div>
       )}
+      <Analytics />
     </div>
   );
 }
